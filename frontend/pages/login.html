@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073c70">
+  <title>Connexion — BANK OF AFRICA</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="stylesheet" href="../css/boa.css">
+  <style>
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap input { padding-right: 2.9rem; }
+    .pwd-toggle {
+      position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%);
+      border: 0; background: transparent; cursor: pointer; color: #5a6d80;
+      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
+    }
+    .pwd-toggle:hover { background: #eef4fa; color: #073c70; }
+  </style>
+</head>
+<body>
+  <header class="boa-header">
+    <div class="boa-header-inner">
+      <a class="boa-brand" href="login.html" aria-label="BANK OF AFRICA">
+        <img class="boa-official-logo" src="../assets/logo-bank-of-africa.png" alt="BANK OF AFRICA — BMCE Group">
+      </a>
+      <span class="badge badge-info">Connexion sécurisée</span>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <aside class="auth-showcase">
+      <span class="showcase-kicker"><span class="showcase-dot"></span> BANQUE DIGITALE · PRÉ-OUVERTURE</span>
+      <h2>Votre banque à portée de main.</h2>
+      <p>Connectez-vous à votre espace personnel pour consulter nos offres, ouvrir votre compte en ligne et suivre votre dossier à chaque étape.</p>
+      <ol class="showcase-steps">
+        <li><span>01</span><div><strong>Authentification simple</strong><small>E-mail et mot de passe, sans code OTP à chaque connexion.</small></div></li>
+        <li><span>02</span><div><strong>Parcours complet en ligne</strong><small>Offre, identité, justificatifs, récapitulatif et signature PDF.</small></div></li>
+        <li><span>03</span><div><strong>Suivi en temps réel</strong><small>Consultez l’avancement et vos documents à tout moment.</small></div></li>
+      </ol>
+      <div class="showcase-footer"><span class="showcase-shield">✓</span><span>Espace personnel sécurisé · BOA Digital Banking</span></div>
+      <div class="showcase-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+    </aside>
+
+    <section class="auth-card">
+      <div style="margin-bottom:0.85rem;">
+        <img src="../assets/logo-bank-of-africa.png" alt="BANK OF AFRICA — BMCE Group" style="width:170px; height:auto; display:block; object-fit:contain;">
+      </div>
+      <h1 id="authTitle">Se connecter</h1>
+      <p id="authSubtitle" class="muted">Accédez à votre espace bancaire avec votre adresse e-mail et votre mot de passe.</p>
+
+      <p id="authSuccess" class="notice" role="status" hidden></p>
+      <p id="authError" class="error" role="alert" hidden></p>
+      <p id="accountRecoveryActions" class="switch" hidden>
+        <a id="duplicateLogin" href="#">Se connecter</a> · <a id="duplicateReset" href="#">Mot de passe oublié ?</a>
+      </p>
+
+      <form id="authForm">
+        <div id="nameFields" hidden>
+          <label>Prénom *<input name="firstName" autocomplete="given-name" placeholder="ex: Samira"></label>
+          <label>Nom *<input name="lastName" autocomplete="family-name" placeholder="ex: Alaoui"></label>
+        </div>
+
+        <label>Adresse e-mail *<input name="email" type="email" autocomplete="email" placeholder="nom@domaine.com" required></label>
+        <p id="emailHint" class="field-hint" hidden>Utilisez une adresse e-mail valide. Vous accéderez directement à votre espace après inscription.</p>
+
+        <label>Mot de passe *
+          <span class="pwd-wrap">
+            <input id="password" name="password" type="password" minlength="12" autocomplete="current-password" required>
+            <button type="button" class="pwd-toggle" data-target="password" aria-label="Afficher ou masquer le mot de passe" title="Afficher / masquer">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </span>
+        </label>
+
+        <div id="registerExtra" hidden>
+          <label>Confirmation du mot de passe *
+            <span class="pwd-wrap">
+              <input id="passwordConfirmation" name="passwordConfirmation" type="password" minlength="12" autocomplete="new-password">
+              <button type="button" class="pwd-toggle" data-target="passwordConfirmation" aria-label="Afficher ou masquer la confirmation" title="Afficher / masquer">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </span>
+          </label>
+          <label class="terms-consent">
+            <input id="termsAccepted" name="termsAccepted" type="checkbox">
+            <span>J’accepte les conditions d’utilisation et je comprends qu’il s’agit d’un projet académique sans ouverture de compte bancaire réel.</span>
+          </label>
+        </div>
+
+        <button id="submitAuth" class="primary" type="submit">Se connecter</button>
+      </form>
+
+      <p class="switch"><span id="authMode">Nouveau client ?</span> <a id="toggleMode" href="#">Créer un compte</a></p>
+      <p class="switch"><a id="forgotPassword" href="#">Mot de passe oublié ?</a></p>
+    </section>
+
+    <section id="resetPanel" class="auth-card" hidden>
+      <h2>Réinitialiser le mot de passe</h2>
+      <p class="muted">Saisissez l’adresse e-mail de votre compte. En production, un lien sécurisé est envoyé par e-mail ; en développement, un jeton local sécurisé est généré.</p>
+      <label>E-mail du compte<input id="resetEmail" type="email" autocomplete="email" placeholder="nom@domaine.com" required></label>
+      <button id="requestReset" class="quiet" type="button">Envoyer les instructions</button>
+      <p id="resetStatus" class="notice" role="status" hidden></p>
+      <input id="resetToken" type="hidden">
+      <div id="developmentTokenBlock" hidden>
+        <label>Jeton de récupération local (développement)<input id="developmentToken" autocomplete="one-time-code" spellcheck="false"></label>
+      </div>
+      <label>Nouveau mot de passe (12 caractères min.)<input id="resetPassword" type="password" minlength="12" autocomplete="new-password"></label>
+      <p id="resetError" class="error" role="alert" hidden></p>
+      <button id="completeReset" class="primary" type="button" disabled>Changer le mot de passe</button>
+      <p class="switch"><a id="backToLogin" href="#">Retour à la connexion</a></p>
+    </section>
+  </main>
+
+  <footer class="boa-footer">BANK OF AFRICA — BOA Digital Banking</footer>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

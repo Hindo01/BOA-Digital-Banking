@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#073c70">
+  <title>Offres bancaires — BANK OF AFRICA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/boa.css">
+</head>
+<body>
+  <header id="clientNavbar"></header>
+
+  <main class="page-shell">
+    <div class="section-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap;">
+      <div>
+        <span class="eyebrow">CONSULTATION & COMPARAISON</span>
+        <h1 style="margin:0.2rem 0 0.4rem; color:var(--boa-navy);">Offres de comptes bancaires</h1>
+        <p>Consultez en détail les conditions, frais, services inclus, cartes associées et avantages de chaque formule avant d’ouvrir votre compte.</p>
+      </div>
+      <a class="btn btn-accent" href="open-account.html?new=1">Ouvrir un compte</a>
+    </div>
+
+    <div class="alert alert-info">
+      <div>
+        <strong>Information :</strong> Cette page vous permet de comparer librement les offres disponibles. Vous sélectionnerez votre compte à l’étape 1 de l’assistant « Ouvrir un compte ».
+      </div>
+    </div>
+
+    <div id="offersCatalogError" class="alert alert-error" hidden><span id="offersCatalogErrorText"></span></div>
+    <section id="offersCatalogGrid" class="grid-2" aria-live="polite">
+      <div class="card">Chargement du catalogue des offres…</div>
+    </section>
+  </main>
+
+  <footer class="boa-footer">BANK OF AFRICA — BOA Digital Banking</footer>
+  <script src="../js/api.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/offers.js"></script>
+</body>
+</html>

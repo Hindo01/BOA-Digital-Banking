@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BANK OF AFRICA — BOA Digital Banking</title>
+  <script>
+    (async () => {
+      const base = window.location.port === '4000'
+        ? `${window.location.origin}/api`
+        : `http://${window.location.hostname || 'localhost'}:4000/api`;
+      try {
+        const res = await fetch(`${base}/auth/me`, { credentials: 'include' });
+        if (res.ok) {
+          window.location.replace('pages/home.html');
+          return;
+        }
+      } catch {
+        // Fallback to login page
+      }
+      window.location.replace('pages/login.html');
+    })();
+  </script>
+</head>
+<body>
+  <p style="font-family:Inter,Arial,sans-serif;padding:2rem;color:#073c70;">Chargement de votre espace BOA Digital Banking…</p>
+</body>
+</html>

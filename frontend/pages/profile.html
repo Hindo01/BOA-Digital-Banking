@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073c70">
+  <title>Mon profil — BANK OF AFRICA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/boa.css">
+</head>
+<body>
+  <header id="clientNavbar"></header>
+
+  <main class="page-shell">
+    <div class="section-head">
+      <span class="eyebrow">COMPTE UTILISATEUR</span>
+      <h1>Mon profil personnel</h1>
+      <p>Vos informations de profil préremplissent automatiquement l’assistant lors d’une nouvelle ouverture de compte.</p>
+    </div>
+
+    <div id="profileError" class="alert alert-error" hidden><span id="profileErrorText"></span></div>
+    <div id="profileSuccess" class="alert alert-success" hidden><span id="profileSuccessText"></span></div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 style="margin:0 0 1rem; color:var(--boa-navy);">Identité & Coordonnées</h2>
+        <form id="profileForm" class="form-grid">
+          <div class="form-group"><label for="profFirstName">Prénom *</label><input id="profFirstName" required></div>
+          <div class="form-group"><label for="profLastName">Nom *</label><input id="profLastName" required></div>
+          <div class="form-group"><label for="profPhone">Téléphone</label><input id="profPhone" type="tel" placeholder="+212 6..."></div>
+          <div class="form-group"><label for="profEmail">Adresse e-mail</label><input id="profEmail" disabled></div>
+          <div class="form-group full" style="align-items:flex-end;">
+            <button class="btn btn-primary" type="submit">Mettre à jour mon profil</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 1rem; color:var(--boa-navy);">Sécurité et vérification</h2>
+        <p style="font-size:0.9rem; color:var(--boa-muted);">Statut de l’adresse e-mail : <strong id="emailStatusText">—</strong></p>
+        <div id="verifyEmailBlock" hidden style="margin:0.8rem 0;">
+          <button id="btnRequestVerifyEmail" class="btn btn-outline btn-sm" type="button">Envoyer un lien de vérification e-mail</button>
+        </div>
+        <hr style="border:0; border-top:1px solid var(--boa-line); margin:1rem 0;">
+        <h3 style="margin:0 0 0.5rem; color:var(--boa-navy); font-size:1rem;">Données enregistrées pour préremplissage</h3>
+        <div id="latestPersonalSummary" style="font-size:0.86rem; color:var(--boa-muted); line-height:1.55;">Aucune demande antérieure.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="boa-footer">BANK OF AFRICA — BOA Digital Banking</footer>
+  <script src="../js/api.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073c70">
+  <title>Mes documents — BANK OF AFRICA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/boa.css">
+</head>
+<body>
+  <header id="clientNavbar"></header>
+
+  <main class="page-shell">
+    <div class="section-head">
+      <span class="eyebrow">COFFRE DOCUMENTAIRE PRIVÉ</span>
+      <h1>Mes documents et contrats signés</h1>
+      <p>Retrouvez vos justificatifs chiffrés et vos contrats PDF associés à chaque demande d’ouverture de compte.</p>
+    </div>
+
+    <div id="docsError" class="alert alert-error" hidden><span id="docsErrorText"></span></div>
+    <section id="docsContainer" style="display:grid; gap:1rem;"></section>
+  </main>
+
+  <footer class="boa-footer">BANK OF AFRICA — BOA Digital Banking</footer>
+  <script src="../js/api.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/documents.js"></script>
+</body>
+</html>

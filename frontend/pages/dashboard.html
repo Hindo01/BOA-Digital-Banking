@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073c70">
+  <title>Mes demandes — BANK OF AFRICA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/boa.css">
+</head>
+<body>
+  <header id="clientNavbar"></header>
+
+  <main class="page-shell">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.25rem; flex-wrap:wrap;">
+      <div>
+        <span style="font-size:0.76rem; font-weight:800; color:var(--boa-teal); letter-spacing:0.08em;">SUIVI DE VOS DOSSIERS</span>
+        <h1 style="margin:0.2rem 0 0; color:var(--boa-navy);">Mes demandes d’ouverture de compte</h1>
+      </div>
+      <a class="btn btn-accent" href="open-account.html?new=1">+ Ouvrir un compte</a>
+    </div>
+
+    <div class="alert alert-info">
+      <div>
+        <strong>Information alimentation du compte :</strong> Une fois votre demande validée et votre compte ouvert, vous pourrez l’alimenter directement dans une agence BANK OF AFRICA.
+      </div>
+    </div>
+
+    <div id="dashboardMessage" class="alert alert-error" role="alert" hidden><span id="dashboardMessageText"></span></div>
+    <div id="dashboardNotice" class="alert alert-success" role="status" hidden><span id="dashboardNoticeText"></span></div>
+
+    <div class="grid-2" style="grid-template-columns:minmax(0, 1.45fr) minmax(280px, 0.75fr); align-items:start;">
+      <div>
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
+            <h2 style="margin:0; color:var(--boa-navy);">Liste des demandes</h2>
+            <span id="applicationCount" class="badge badge-info">Chargement…</span>
+          </div>
+          <div id="applicationsList" style="display:grid; gap:0.85rem;"></div>
+        </section>
+
+        <section id="applicationDetailCard" class="card" hidden>
+          <div id="applicationDetailContent"></div>
+        </section>
+      </div>
+
+      <aside class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.85rem;">
+          <h3 style="margin:0; color:var(--boa-navy);">Notifications <span id="notifBadge" class="badge badge-warn">0</span></h3>
+          <button id="markAllReadBtn" class="btn btn-outline btn-sm" type="button">Tout lire</button>
+        </div>
+        <div id="notificationsList" style="display:grid; gap:0.65rem; font-size:0.86rem;"></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="boa-footer">BANK OF AFRICA — BOA Digital Banking</footer>
+  <script src="../js/api.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073c70">
+  <title>Espace Administrateur & Conseiller — BANK OF AFRICA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/boa.css">
+</head>
+<body>
+  <header class="boa-header">
+    <div class="boa-header-inner">
+      <a class="boa-brand" href="home.html" aria-label="BANK OF AFRICA — Accueil">
+        <img class="boa-official-logo" src="../assets/logo-bank-of-africa.png" alt="BANK OF AFRICA — BMCE Group">
+        <span class="boa-brand-divider" aria-hidden="true"></span>
+        <span class="boa-brand-text">
+          <strong>Espace Administrateur</strong>
+          <small>Gestion & Vérification</small>
+        </span>
+      </a>
+      <nav class="boa-nav">
+        <span id="staffRoleBadge" class="badge badge-teal">—</span>
+        <a class="btn btn-outline btn-sm" href="home.html">Accueil client</a>
+        <a class="btn btn-outline btn-sm" href="dashboard.html">Mes demandes</a>
+        <button id="staffLogout" class="btn btn-outline btn-sm" type="button">Déconnexion</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div id="staffError" class="alert alert-error" role="alert" hidden><span id="staffErrorText"></span></div>
+    <div id="staffNotice" class="alert alert-success" role="status" hidden><span id="staffNoticeText"></span></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="dossiers">Dossiers clients</button>
+      <button id="tabBtnOffers" class="tab-btn" type="button" data-tab="offers" hidden>Offres & Tarifs (Admin)</button>
+      <button class="tab-btn" type="button" data-tab="audit">Journal d’audit</button>
+    </div>
+
+    <!-- TAB 1: DOSSIERS -->
+    <section id="tabPanel_dossiers">
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div class="form-grid" style="align-items:end;">
+          <div class="form-group">
+            <label for="searchQuery">Rechercher un client ou un dossier</label>
+            <input id="searchQuery" placeholder="Nom, e-mail, ville ou référence BOA-...">
+          </div>
+          <div class="form-group">
+            <label for="statusFilter">Filtrer par statut</label>
+            <select id="statusFilter">
+              <option value="">Tous les statuts</option>
+              <option value="DRAFT">Brouillon</option>
+              <option value="SUBMITTED">Demande soumise</option>
+              <option value="PENDING_VERIFICATION">Vérification des informations</option>
+              <option value="DOCUMENTS_TO_CORRECT">Documents complémentaires nécessaires</option>
+              <option value="PENDING_ADVISOR">Vérification en cours</option>
+              <option value="UNDER_REVIEW">Validation bancaire</option>
+              <option value="APPROVED">Demande acceptée</option>
+              <option value="REJECTED">Demande refusée</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <button id="btnSearchDossiers" class="btn btn-primary" type="button">Rechercher</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="staffApplications" style="display:grid; gap:1rem;"></div>
+    </section>
+
+    <!-- TAB 2: OFFERS CONFIG (ADMIN) -->
+    <section id="tabPanel_offers" hidden>
+      <div class="card">
+        <h2 style="margin:0 0 0.4rem; color:var(--boa-navy);">Administration des offres bancaires</h2>
+        <p style="margin:0 0 1rem; color:var(--boa-muted); font-size:0.88rem;">Modifiez les noms, descriptions, tarifs et disponibilités des offres consultables par les clients.</p>
+        <div id="adminOffersList" style="display:grid; gap:1rem;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GLOBAL AUDIT LOG -->
+    <section id="tabPanel_audit" hidden>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h2 style="margin:0; color:var(--boa-navy);">Journal d’audit des actions sensibles</h2>
+          <button id="btnRefreshAudit" class="btn btn-outline btn-sm" type="button">Actualiser</button>
+        </div>
+        <div id="globalAuditList" style="font-size:0.82rem; display:grid; gap:0.45rem; max-height:540px; overflow:auto;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="boa-footer">BANK OF AFRICA — Espace Administrateur & Conseiller · Toutes les actions sensibles sont journalisées.</footer>
+  <script src="../js/api.js"></script>
+  <script src="../js/advisor.js"></script>
+</body>
+</html>

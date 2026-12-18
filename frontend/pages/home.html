@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#073c70">
+  <title>Accueil — BANK OF AFRICA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/boa.css">
+</head>
+<body>
+  <header id="clientNavbar"></header>
+
+  <main class="page-shell">
+    <section class="hero-banner" aria-labelledby="homeGreeting">
+      <div>
+        <h1 id="homeGreeting" style="margin-top:0;">Bonjour, bienvenue dans votre espace bancaire</h1>
+        <p class="lead">
+          Préparez l’ouverture de votre compte à distance en toute simplicité : consultez nos offres, déposez vos justificatifs,
+          signez électroniquement votre contrat PDF et suivez l’avancement de votre dossier.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-accent" href="open-account.html?new=1">Ouvrir un compte</a>
+          <a class="btn btn-outline" href="offers.html">Consulter les offres bancaires</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Accès rapides client">
+        <span class="badge badge-teal">Raccourcis espace client</span>
+        <div style="display:grid; gap:0.7rem; margin-top:1rem;">
+          <a class="btn btn-outline btn-sm" style="justify-content:space-between;" href="dashboard.html">
+            <span>Mes demandes et suivi</span><span>→</span>
+          </a>
+          <a class="btn btn-outline btn-sm" style="justify-content:space-between;" href="documents.html">
+            <span>Mes documents & contrats</span><span>→</span>
+          </a>
+          <a class="btn btn-outline btn-sm" style="justify-content:space-between;" href="profile.html">
+            <span>Mon profil personnel</span><span>→</span>
+          </a>
+          <a class="btn btn-outline btn-sm" style="justify-content:space-between;" href="assistance.html">
+            <span>Assistance & FAQ</span><span>→</span>
+          </a>
+        </div>
+      </aside>
+    </section>
+
+    <section id="activeAppSection" class="section-block" hidden>
+      <div class="card" style="border-left:4px solid var(--boa-teal); background:linear-gradient(110deg,#fff,#f3fafb);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <div>
+            <span class="badge badge-teal">DEMANDE EN COURS</span>
+            <h2 id="activeAppTitle" style="margin:0.45rem 0 0.25rem; color:var(--boa-navy);">Dossier —</h2>
+            <p id="activeAppSubtitle" style="margin:0; color:var(--boa-muted); font-size:0.9rem;"></p>
+          </div>
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+            <span id="activeAppStatusBadge" class="badge badge-info">—</span>
+            <a id="activeAppResumeBtn" class="btn btn-primary btn-sm" href="dashboard.html">Voir mon suivi</a>
+          </div>
+        </div>
+        <div style="margin-top:0.9rem;">
+          <div class="progress-track"><div id="activeAppProgress" class="progress-fill" style="width:0%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <span class="eyebrow">AVANTAGES EN LIGNE</span>
+        <h2>Pourquoi ouvrir votre dossier à distance ?</h2>
+        <p>Un parcours progressif pensé pour vous éviter tout déplacement inutile avant la validation finale de votre compte.</p>
+      </div>
+      <div class="grid-4">
+        <article class="card">
+          <h3>Parcours guidé en 7 étapes</h3>
+          <p style="color:var(--boa-muted); font-size:0.88rem; line-height:1.55;">Avancez à votre rythme avec préremplissage automatique de votre profil.</p>
+        </article>
+        <article class="card">
+          <h3>Contrôle documentaire</h3>
+          <p style="color:var(--boa-muted); font-size:0.88rem; line-height:1.55;">Prévisualisation, détection des pièces manquantes et pré-contrôle OCR.</p>
+        </article>
+        <article class="card">
+          <h3>Signature dans le contrat PDF</h3>
+          <p style="color:var(--boa-muted); font-size:0.88rem; line-height:1.55;">Votre signature est intégrée dans le contrat PDF final téléchargeable.</p>
+        </article>
+        <article class="card">
+          <h3>Alimentation en agence après validation</h3>
+          <p style="color:var(--boa-muted); font-size:0.88rem; line-height:1.55;">Aucun paiement en ligne demandé : alimentez votre compte en agence BANK OF AFRICA une fois ouvert.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <span class="eyebrow">GAMME DE COMPTES</span>
+          <h2>Aperçu des offres disponibles</h2>
+          <p>Consultez et comparez les formules avant de lancer votre demande d’ouverture.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="offers.html">Comparer en détail</a>
+      </div>
+      <div id="homeOffersPreview" class="grid-4" aria-live="polite">
+        <div class="card">Chargement des offres…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="boa-footer">BANK OF AFRICA — BOA Digital Banking</footer>
+  <script src="../js/api.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/home.js"></script>
+</body>
+</html>

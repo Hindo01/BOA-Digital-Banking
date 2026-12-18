@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#073c70">
+  <title>Ouvrir un compte — BANK OF AFRICA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="stylesheet" href="../css/boa.css">
+</head>
+<body>
+  <header id="clientNavbar"></header>
+
+  <main class="page-shell">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem; flex-wrap:wrap;">
+      <div>
+        <span style="font-size:0.76rem; font-weight:800; color:var(--boa-teal); letter-spacing:0.08em;">ASSISTANT D’OUVERTURE DE COMPTE</span>
+        <h1 id="wizardCurrentHeading" style="margin:0.15rem 0 0; font-size:1.45rem; color:var(--boa-navy);">Étape 1 sur 7 — Choix du compte</h1>
+      </div>
+      <span id="dossierBadge" class="badge badge-info" hidden>Dossier : —</span>
+    </div>
+
+    <div id="wizardStepper" class="wizard-steps" aria-label="Progression du parcours">
+      <div class="wizard-step-pill active" data-step="1"><span class="num">1</span> Compte</div>
+      <div class="wizard-step-pill" data-step="2"><span class="num">2</span> Infos perso.</div>
+      <div class="wizard-step-pill" data-step="3"><span class="num">3</span> Infos pro.</div>
+      <div class="wizard-step-pill" data-step="4"><span class="num">4</span> Documents</div>
+      <div class="wizard-step-pill" data-step="5"><span class="num">5</span> Récapitulatif</div>
+      <div class="wizard-step-pill" data-step="6"><span class="num">6</span> Signature</div>
+      <div class="wizard-step-pill" data-step="7"><span class="num">7</span> Confirmation</div>
+    </div>
+
+    <div id="globalAlert" class="alert alert-error" role="alert" hidden><span id="globalAlertText"></span></div>
+    <div id="globalSuccess" class="alert alert-success" role="status" hidden><span id="globalSuccessText"></span></div>
+
+    <!-- STEP 1: CHOIX DU COMPTE -->
+    <section id="stepPanel1" class="card">
+      <div class="section-head">
+        <span class="eyebrow">ÉTAPE 1 SUR 7</span>
+        <h2>Choisissez votre compte et votre carte bancaire</h2>
+        <p>Sélectionnez la formule souhaitée. Les conditions et tarifs détaillés de l’offre choisie s’affichent ci-dessous avant de continuer.</p>
+      </div>
+      <div id="offerSelectGrid" class="grid-4" style="margin-bottom:1.25rem;"></div>
+
+      <div id="selectedOfferConditionsBox" class="alert alert-info" hidden></div>
+
+      <div id="cardSelectSection" hidden style="border-top:1px solid var(--boa-line); padding-top:1.25rem;">
+        <h3 style="margin:0 0 0.4rem; color:var(--boa-navy);">Carte bancaire associée à <span id="chosenOfferName"></span></h3>
+        <p style="margin:0 0 1rem; font-size:0.88rem; color:var(--boa-muted);">Choisissez la carte correspondant à votre usage.</p>
+        <div id="cardSelectGrid" class="grid-3"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap;">
+        <a class="btn btn-outline" href="home.html">Annuler / Retour accueil</a>
+        <button id="btnStep1Next" class="btn btn-accent" type="button" disabled>Continuer vers mes informations</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: INFORMATIONS PERSONNELLES -->
+    <section id="stepPanel2" class="card" hidden>
+      <div class="section-head">
+        <span class="eyebrow">ÉTAPE 2 SUR 7</span>
+        <h2>Vos informations personnelles</h2>
+        <p>Les informations déjà connues sur votre profil ont été préremplies automatiquement. Vérifiez ou complétez les champs obligatoires.</p>
+      </div>
+      <form id="personalInfoForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group"><label for="lastName">Nom *</label><input id="lastName" name="lastName" required placeholder="ex: Alaoui"></div>
+          <div class="form-group"><label for="firstName">Prénom *</label><input id="firstName" name="firstName" required placeholder="ex: Samira"></div>
+          <div class="form-group"><label for="dateOfBirth">Date de naissance *</label><input id="dateOfBirth" name="dateOfBirth" type="date" required></div>
+          <div class="form-group"><label for="placeOfBirth">Lieu de naissance *</label><input id="placeOfBirth" name="placeOfBirth" required placeholder="ex: Rabat"></div>
+          <div class="form-group"><label for="nationality">Nationalité *</label><input id="nationality" name="nationality" value="Marocaine" required></div>
+          <div class="form-group"><label for="nationalId">N° CNI / Passeport / Carte de séjour *</label><input id="nationalId" name="nationalId" required placeholder="ex: AB123456"></div>
+          <div class="form-group">
+            <label for="maritalStatus">Situation familiale *</label>
+            <select id="maritalStatus" name="maritalStatus" required>
+              <option value="">Sélectionnez</option>
+              <option value="Célibataire">Célibataire</option>
+              <option value="Marié(e)">Marié(e)</option>
+              <option value="Divorcé(e)">Divorcé(e)</option>
+              <option value="Veuf/Veuve">Veuf / Veuve</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gender">Sexe</label>
+            <select id="gender" name="gender">
+              <option value="NON_SPECIFIE">Non précisé</option>
+              <option value="F">Féminin</option>
+              <option value="M">Masculin</option>
+              <option value="AUTRE">Autre</option>
+            </select>
+          </div>
+          <div class="form-group full"><label for="address">Adresse *</label><input id="address" name="address" required placeholder="N°, rue, quartier..."></div>
+          <div class="form-group"><label for="city">Ville *</label><input id="city" name="city" required placeholder="ex: Casablanca"></div>
+          <div class="form-group"><label for="postalCode">Code postal</label><input id="postalCode" name="postalCode" placeholder="ex: 20000"></div>
+          <div class="form-group"><label for="country">Pays *</label><input id="country" name="country" value="Maroc" required></div>
+          <div class="form-group"><label for="phone">Téléphone *</label><input id="phone" name="phone" type="tel" required placeholder="+212 6..."></div>
+          <div class="form-group"><label for="email">Adresse e-mail *</label><input id="email" name="email" type="email" required></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; border-top:1px solid var(--boa-line); padding-top:1.25rem; margin-top:1.25rem;">
+          <button class="btn btn-outline" type="button" onclick="showStep(1)">Étape précédente</button>
+          <button id="btnStep2Next" class="btn btn-primary" type="submit">Enregistrer et continuer</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 3: INFORMATIONS PROFESSIONNELLES ET FINANCIERES -->
+    <section id="stepPanel3" class="card" hidden>
+      <div class="section-head">
+        <span class="eyebrow">ÉTAPE 3 SUR 7</span>
+        <h2>Informations professionnelles et financières</h2>
+        <p>Ces informations sont nécessaires à l’analyse réglementaire de votre dossier bancaire (KYC).</p>
+      </div>
+      <form id="professionalInfoForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group"><label for="occupation">Profession *</label><input id="occupation" name="occupation" required placeholder="ex: Ingénieur, Médecin, Étudiant..."></div>
+          <div class="form-group">
+            <label for="employmentStatus">Situation professionnelle *</label>
+            <select id="employmentStatus" name="employmentStatus" required>
+              <option value="">Sélectionnez</option>
+              <option value="Salarié">Salarié</option>
+              <option value="Fonctionnaire">Fonctionnaire</option>
+              <option value="Profession libérale">Profession libérale</option>
+              <option value="Indépendant / Commerçant">Indépendant / Commerçant</option>
+              <option value="Étudiant">Étudiant</option>
+              <option value="Retraité">Retraité</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contractType">Type de contrat *</label>
+            <select id="contractType" name="contractType" required>
+              <option value="">Sélectionnez</option>
+              <option value="CDI">CDI</option>
+              <option value="CDD">CDD</option>
+              <option value="Titulaire fonction publique">Titulaire fonction publique</option>
+              <option value="Indépendant / Libéral">Indépendant / Libéral</option>
+              <option value="Stage / Alternance">Stage / Alternance</option>
+              <option value="Sans contrat (Étudiant / Retraité)">Sans contrat (Étudiant / Retraité)</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="employer">Employeur / Organisme</label><input id="employer" name="employer" placeholder="Nom de l’entreprise ou établissement"></div>
+          <div class="form-group">
+            <label for="sector">Secteur d’activité *</label>
+            <select id="sector" name="sector" required>
+              <option value="">Sélectionnez</option>
+              <option value="Technologie / Ingénierie">Technologie / Ingénierie</option>
+              <option value="Finance / Droit / Conseil">Finance / Droit / Conseil</option>
+              <option value="Santé / Médical">Santé / Médical</option>
+              <option value="Commerce / Services">Commerce / Services</option>
+              <option value="Secteur public">Secteur public</option>
+              <option value="Éducation / Études">Éducation / Études</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="monthlyIncomeRange">Revenus mensuels (tranche) *</label>
+            <select id="monthlyIncomeRange" name="monthlyIncomeRange" required>
+              <option value="">Sélectionnez</option>
+              <option value="Moins de 5000">Moins de 5 000 DH</option>
+              <option value="5000-10000">5 000 - 10 000 DH</option>
+              <option value="10000-20000">10 000 - 20 000 DH</option>
+              <option value="Plus de 20000">Plus de 20 000 DH</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="monthlyIncomeMad">Revenu mensuel estimé (DH)</label><input id="monthlyIncomeMad" name="monthlyIncomeMad" type="number" min="0" step="100" placeholder="ex: 8500"></div>
+          <div class="form-group"><label for="incomeSource">Source principale des revenus *</label><input id="incomeSource" name="incomeSource" required placeholder="ex: Salaire, Honoraires, Bourse..."></div>
+          <div class="form-group">
+            <label for="fundsOrigin">Origine des fonds *</label>
+            <select id="fundsOrigin" name="fundsOrigin" required>
+              <option value="">Sélectionnez</option>
+              <option value="Salaire">Salaire / Activité professionnelle</option>
+              <option value="Épargne personnelle">Épargne personnelle</option>
+              <option value="Revenus professionnels / Honoraires">Revenus professionnels / Honoraires</option>
+              <option value="Pension / Retraite">Pension / Retraite</option>
+              <option value="Aide familiale / Transferts">Aide familiale / Transferts</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="purpose">Objet du compte *</label>
+            <select id="purpose" name="purpose" required>
+              <option value="">Sélectionnez</option>
+              <option value="Paiements quotidiens">Opérations et paiements quotidiens</option>
+              <option value="Domiciliation de salaire">Domiciliation de salaire / revenus</option>
+              <option value="Épargne">Épargne personnelle</option>
+              <option value="Transferts MRE">Transferts internationaux (MRE)</option>
+              <option value="Activité professionnelle">Gestion d’activité professionnelle</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taxResidency">Résidence fiscale *</label>
+            <select id="taxResidency" name="taxResidency" required>
+              <option value="Résident fiscal au Maroc">Résident fiscal au Maroc</option>
+              <option value="Résident fiscal à l’étranger">Résident fiscal à l’étranger</option>
+              <option value="Double résidence fiscale">Double résidence fiscale</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="taxResidenceCountry">Pays de résidence fiscale *</label><input id="taxResidenceCountry" name="taxResidenceCountry" value="Maroc" required></div>
+          <div class="form-group full" style="gap:0.65rem; margin-top:0.4rem;">
+            <label class="checkbox-row"><input id="isPep" name="isPep" type="checkbox"><span>Je déclare exercer ou avoir exercé une fonction politique exposée (PPE).</span></label>
+            <label class="checkbox-row"><input id="usFatca" name="usFatca" type="checkbox"><span>Je suis contribuable américain / soumis à la réglementation FATCA.</span></label>
+            <label class="checkbox-row"><input id="kycConsent" name="kycConsent" type="checkbox" checked required><span>Je certifie l’exactitude des informations personnelles, professionnelles et financières saisies. *</span></label>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; border-top:1px solid var(--boa-line); padding-top:1.25rem; margin-top:1.25rem;">
+          <button class="btn btn-outline" type="button" onclick="showStep(2)">Étape précédente</button>
+          <button id="btnStep3Next" class="btn btn-primary" type="submit">Enregistrer et passer aux documents</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 4: DOCUMENTS D'IDENTITÉ -->
+    <section id="stepPanel4" class="card" hidden>
+      <div class="section-head">
+        <span class="eyebrow">ÉTAPE 4 SUR 7</span>
+        <h2>Documents d’identité et justificatifs</h2>
+        <p>Importez vos justificatifs (JPEG, PNG ou PDF, max 5 Mo). L’OCR assiste la vérification sans remplacer le contrôle humain par un conseiller.</p>
+      </div>
+
+      <div id="missingDocsBanner" class="alert alert-warn" hidden><span id="missingDocsText"></span></div>
+
+      <div class="grid-3" style="margin-bottom:1.25rem;">
+        <div class="card" style="padding:1rem;">
+          <strong style="display:block; color:var(--boa-navy); margin-bottom:0.4rem;">CNI — Recto *</strong>
+          <div class="upload-box" onclick="document.getElementById('file_ID_FRONT').click()">
+            <span id="label_ID_FRONT" style="font-size:0.84rem; color:var(--boa-muted);">Importer (JPEG/PNG/PDF)</span>
+            <img id="preview_ID_FRONT" class="doc-preview-img" hidden alt="Aperçu CNI recto">
+          </div>
+          <input id="file_ID_FRONT" type="file" accept="image/jpeg,image/png,application/pdf" hidden onchange="handleDocUpload(this, 'ID_FRONT')">
+        </div>
+
+        <div class="card" style="padding:1rem;">
+          <strong style="display:block; color:var(--boa-navy); margin-bottom:0.4rem;">CNI — Verso *</strong>
+          <div class="upload-box" onclick="document.getElementById('file_ID_BACK').click()">
+            <span id="label_ID_BACK" style="font-size:0.84rem; color:var(--boa-muted);">Importer (JPEG/PNG/PDF)</span>
+            <img id="preview_ID_BACK" class="doc-preview-img" hidden alt="Aperçu CNI verso">
+          </div>
+          <input id="file_ID_BACK" type="file" accept="image/jpeg,image/png,application/pdf" hidden onchange="handleDocUpload(this, 'ID_BACK')">
+        </div>
+
+        <div class="card" style="padding:1rem;">
+          <strong style="display:block; color:var(--boa-navy); margin-bottom:0.4rem;">Passeport (si applicable)</strong>
+          <div class="upload-box" onclick="document.getElementById('file_PASSPORT').click()">
+            <span id="label_PASSPORT" style="font-size:0.84rem; color:var(--boa-muted);">Optionnel (JPEG/PNG/PDF)</span>
+            <img id="preview_PASSPORT" class="doc-preview-img" hidden alt="Aperçu passeport">
+          </div>
+          <input id="file_PASSPORT" type="file" accept="image/jpeg,image/png,application/pdf" hidden onchange="handleDocUpload(this, 'PASSPORT')">
+        </div>
+
+        <div class="card" style="padding:1rem;">
+          <strong style="display:block; color:var(--boa-navy); margin-bottom:0.4rem;">Justificatif de domicile *</strong>
+          <div class="upload-box" onclick="document.getElementById('file_ADDRESS_PROOF').click()">
+            <span id="label_ADDRESS_PROOF" style="font-size:0.84rem; color:var(--boa-muted);">Facture / Attestation</span>
+            <img id="preview_ADDRESS_PROOF" class="doc-preview-img" hidden alt="Aperçu domicile">
+          </div>
+          <input id="file_ADDRESS_PROOF" type="file" accept="image/jpeg,image/png,application/pdf" hidden onchange="handleDocUpload(this, 'ADDRESS_PROOF')">
+        </div>
+
+        <div class="card" style="padding:1rem;">
+          <strong style="display:block; color:var(--boa-navy); margin-bottom:0.4rem;">Justificatif de revenus / autre</strong>
+          <div class="upload-box" onclick="document.getElementById('file_INCOME_PROOF').click()">
+            <span id="label_INCOME_PROOF" style="font-size:0.84rem; color:var(--boa-muted);">Optionnel / selon profil</span>
+            <img id="preview_INCOME_PROOF" class="doc-preview-img" hidden alt="Aperçu revenus">
+          </div>
+          <input id="file_INCOME_PROOF" type="file" accept="image/jpeg,image/png,application/pdf" hidden onchange="handleDocUpload(this, 'INCOME_PROOF')">
+        </div>
+      </div>
+
+      <div class="card" style="background:#f8fbfd; margin-bottom:1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0 0 0.3rem; color:var(--boa-navy);">Contrôle OCR et détection d’incohérences</h3>
+            <p style="margin:0; font-size:0.86rem; color:var(--boa-muted);">Compare votre CNI avec vos informations saisies. L’OCR reste un outil d’aide et ne remplace pas la vérification humaine.</p>
+          </div>
+          <button id="btnRunOcr" class="btn btn-primary" type="button" onclick="runOcrComparison()">Lancer le contrôle OCR</button>
+        </div>
+
+        <div id="ocrResultPanel" hidden style="margin-top:1rem;">
+          <div id="ocrMismatchAlert" class="alert alert-warn" hidden><span id="ocrMismatchText"></span></div>
+          <div id="ocrOkAlert" class="alert alert-success" hidden><span id="ocrOkText"></span></div>
+          <details style="margin-top:0.5rem;">
+            <summary style="cursor:pointer; font-size:0.85rem; font-weight:700; color:var(--boa-navy);">Voir le texte extrait par OCR</summary>
+            <pre id="ocrRawOutput" class="contract-preview" style="margin-top:0.5rem; max-height:150px;"></pre>
+          </details>
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.8rem;">
+            <button class="btn btn-outline btn-sm" type="button" onclick="showStep(2)">Corriger mes informations</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="uploadedDocsList" style="margin-bottom:1.25rem;"></div>
+
+      <div style="display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; border-top:1px solid var(--boa-line); padding-top:1.25rem;">
+        <button class="btn btn-outline" type="button" onclick="showStep(3)">Étape précédente</button>
+        <button id="btnStep4Next" class="btn btn-accent" type="button" onclick="proceedToSummaryStep()">Continuer vers le récapitulatif</button>
+      </div>
+    </section>
+
+    <!-- STEP 5: VÉRIFICATION ET RÉCAPITULATIF -->
+    <section id="stepPanel5" class="card" hidden>
+      <div class="section-head">
+        <span class="eyebrow">ÉTAPE 5 SUR 7</span>
+        <h2>Vérification et récapitulatif de votre dossier</h2>
+        <p>Relisez l’ensemble de vos informations avant la génération de votre contrat. Vous pouvez revenir à toute étape précédente pour modifier un élément.</p>
+      </div>
+
+      <div id="summaryContent" class="grid-2" style="margin-bottom:1.25rem;"></div>
+
+      <div style="display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; border-top:1px solid var(--boa-line); padding-top:1.25rem;">
+        <button class="btn btn-outline" type="button" onclick="showStep(4)">Étape précédente</button>
+        <button class="btn btn-accent" type="button" onclick="showStep(6)">Valider et accéder au contrat</button>
+      </div>
+    </section>
+
+    <!-- STEP 6: CONTRAT ET SIGNATURE ÉLECTRONIQUE -->
+    <section id="stepPanel6" class="card" hidden>
+      <div class="section-head">
+        <span class="eyebrow">ÉTAPE 6 SUR 7</span>
+        <h2>Contrat de pré-ouverture et signature électronique</h2>
+        <p>Consultez votre contrat personnalisé, dessinez votre signature à l’écran, puis générez et téléchargez votre contrat PDF signé.</p>
+      </div>
+
+      <div class="alert alert-warn">
+        <div>
+          <strong>Portée juridique :</strong> La signature dessinée à l’écran constitue une signature électronique simple de démonstration (image PNG intégrée dans le PDF avec horodatage, identité du signataire, version du document et empreinte SHA-256). Pour une utilisation bancaire réelle, elle doit être raccordée à un prestataire de signature électronique qualifiée agréé.
+        </div>
+      </div>
+
+      <div id="preSignSection">
+        <pre id="contractPreviewText" class="contract-preview">Génération du contrat en cours…</pre>
+        <p id="contractDigestInfo" style="font-size:0.8rem; color:var(--boa-muted); margin:0.5rem 0 1rem;"></p>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1.25rem;">
+          <a id="downloadUnsignedPdfBtn" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener">Télécharger le contrat PDF (avant signature)</a>
+        </div>
+
+        <div style="display:grid; gap:0.7rem; margin-bottom:1.1rem;">
+          <label class="checkbox-row">
+            <input id="termsCheck" type="checkbox">
+            <span>J’ai lu et j’accepte l’intégralité des conditions du contrat ci-dessus. *</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="intentCheck" type="checkbox">
+            <span>Je confirme mon intention de signer électroniquement ce contrat à la date et à l’heure actuelles. *</span>
+          </label>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <label for="signaturePad" style="display:block; font-size:0.84rem; font-weight:700; color:var(--boa-navy); margin-bottom:0.45rem;">Dessinez votre signature ci-dessous (souris ou doigt) *</label>
+          <canvas id="signaturePad" class="signature-canvas" width="900" height="220"></canvas>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem;">
+            <button class="btn btn-outline btn-sm" type="button" onclick="clearSignaturePad()">Effacer et recommencer</button>
+            <span id="signatureStatusText" style="font-size:0.82rem; color:var(--boa-muted);"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="signedSuccessBox" hidden style="margin-top:1rem;">
+        <div class="alert alert-success">
+          <div>
+            <strong id="signedSuccessMsg">Contrat signé et PDF généré avec votre signature intégrée.</strong>
+          </div>
+        </div>
+
+        <div class="card" style="padding:0.9rem; background:#f8fbfd; margin-bottom:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <strong style="color:var(--boa-navy);">Aperçu du contrat PDF final signé</strong>
+            <a id="downloadSignedPdfBtn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Télécharger le contrat PDF signé</a>
+          </div>
+          <iframe id="signedPdfViewer" title="Contrat PDF signé" style="width:100%; height:640px; border:1px solid var(--boa-line); border-radius:10px; background:#fff;"></iframe>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; border-top:1px solid var(--boa-line); padding-top:1.25rem;">
+        <button class="btn btn-outline" type="button" onclick="showStep(5)">Retour au récapitulatif</button>
+        <div style="display:flex; gap:0.65rem;">
+          <button id="btnSignContract" class="btn btn-accent" type="button" onclick="submitElectronicSignature()">Signer et générer le contrat final</button>
+          <button id="btnGoToConfirmation" class="btn btn-primary" type="button" hidden onclick="showStep(7)">Terminer et confirmer ma demande</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 7: CONFIRMATION DE LA DEMANDE -->
+    <section id="stepPanel7" class="card" hidden>
+      <div style="text-align:center; max-width:720px; margin:0 auto; padding:1rem 0;">
+        <span class="badge badge-success" style="margin-bottom:0.8rem;">DEMANDE ENREGISTRÉE ET SOUMISE</span>
+        <h2 style="color:var(--boa-navy); font-size:1.85rem; margin:0 0 0.6rem;">Votre demande d’ouverture de compte a bien été enregistrée</h2>
+        <p style="color:var(--boa-muted); line-height:1.6;">
+          Numéro unique de demande : <strong id="finalAppRef" style="color:var(--boa-navy); font-size:1.15rem;">—</strong><br>
+          Offre sélectionnée : <strong id="finalOfferSummary">—</strong><br>
+          Statut actuel : <strong id="finalAppStatus">Demande soumise</strong>
+        </p>
+
+        <div class="alert alert-info" style="text-align:left; margin:1.25rem 0;">
+          <div>
+            <strong>Prochaine étape et alimentation du compte :</strong><br>
+            Votre dossier et votre contrat signé vont être vérifiés et validés par la banque.
+            <strong>Une fois votre demande validée et votre compte ouvert, vous pourrez l'alimenter directement dans une agence BANK OF AFRICA.</strong>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.4rem;">
+          <a id="finalDownloadContractBtn" class="btn btn-outline" href="#" target="_blank" rel="noopener">Télécharger mon contrat PDF signé</a>
+          <a class="btn btn-primary" href="dashboard.html">Suivre ma demande</a>
+          <a class="btn btn-outline" href="home.html">Retour à l’accueil</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="boa-footer">BANK OF AFRICA — BOA Digital Banking</footer>
+  <script src="../js/api.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/journey.js"></script>
+</body>
+</html>

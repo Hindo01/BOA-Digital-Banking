@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: boa_preopening
+      POSTGRES_USER: boa_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+    ports:
+      - "5433:5432"
+    volumes:
+      - boa_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boa_app -d boa_preopening"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  boa_postgres_data:

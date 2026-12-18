@@ -1,0 +1,438 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  ADVISOR
+  ADMIN
+}
+
+enum ApplicationStatus {
+  DRAFT
+  IN_PROGRESS
+  SUBMITTED
+  PENDING_VERIFICATION
+  DOCUMENTS_TO_CORRECT
+  PENDING_ADVISOR
+  PENDING_SIGNATURE
+  PENDING_DEPOSIT
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum DocumentType {
+  ID_FRONT
+  ID_BACK
+  PASSPORT
+  ADDRESS_PROOF
+  INCOME_PROOF
+  PROFESSIONAL
+  TRANSFER_PROOF
+}
+
+enum AppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  SIMULATED_PENDING
+  SIMULATED_COMPLETED
+  FAILED
+}
+
+enum InitialDepositStatus {
+  PENDING_TRANSFER
+  TRANSFER_DECLARED
+  VERIFICATION_IN_PROGRESS
+  CONFIRMED
+  REJECTED
+}
+
+enum KycVerificationStatus {
+  PENDING
+  AUTO_PASSED
+  MISMATCH_DETECTED
+  HUMAN_REVIEW_REQUIRED
+  VERIFIED
+  REJECTED
+}
+
+model User {
+  id              String               @id @default(cuid())
+  email           String               @unique
+  phone           String?              @unique
+  passwordHash    String
+  firstName       String
+  lastName        String
+  role            Role                 @default(CLIENT)
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  applications    Application[]
+  auditLogs       AuditLog[]           @relation("Actor")
+  notifications   Notification[]
+  otps            OtpChallenge[]
+  staffComments   ApplicationComment[]
+}
+
+model HttpSession {
+  sid    String   @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@id([sid], map: "session_pkey")
+  @@index([expire], map: "IDX_session_expire")
+  @@map("http_sessions")
+}
+
+model OtpChallenge {
+  id         String    @id @default(cuid())
+  userId     String
+  channel    String
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model AccountType {
+  id                   String        @id @default(cuid())
+  code                 String        @unique
+  name                 String
+  description          String
+  targetAudience       String        @default("")
+  fees                 Json
+  conditions           Json?
+  services             Json?
+  benefits             Json?
+  openingFeeMad        Decimal       @default(0) @db.Decimal(10, 2)
+  monthlyFeeMad        Decimal       @default(0) @db.Decimal(10, 2)
+  minInitialDepositMad Decimal       @default(500) @db.Decimal(10, 2)
+  allowedCardCodes     Json?
+  popular              Boolean       @default(false)
+  sortOrder            Int           @default(0)
+  isDemo               Boolean       @default(true)
+  active               Boolean       @default(true)
+  updatedAt            DateTime      @default(now()) @updatedAt
+  applications         Application[]
+}
+
+model BankCard {
+  id              String        @id @default(cuid())
+  code            String        @unique
+  name            String
+  priceMad        Decimal       @db.Decimal(10, 2)
+  description     String
+  offerCodes      Json?
+  features        Json?
+  isInternational Boolean       @default(false)
+  sortOrder       Int           @default(0)
+  active          Boolean       @default(true)
+  applications    Application[]
+}
+
+model Application {
+  id                      String                   @id @default(cuid())
+  reference               String                   @unique
+  userId                  String
+  accountTypeId           String
+  bankCardId              String?
+  status                  ApplicationStatus        @default(DRAFT)
+  submittedAt             DateTime?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  user                    User                     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  accountType             AccountType              @relation(fields: [accountTypeId], references: [id], onDelete: Restrict)
+  bankCard                BankCard?                @relation(fields: [bankCardId], references: [id], onDelete: SetNull)
+  personalInformation     PersonalInformation?
+  professionalInformation ProfessionalInformation?
+  documents               IdentityDocument[]
+  ocrResults              OcrResult[]
+  biometricVerifications  BiometricVerification[]
+  kycVerifications        KycVerification[]
+  appointments            Appointment[]
+  contracts               Contract[]
+  payments                Payment[]
+  paymentReferences       PaymentReference[]
+  initialDeposit          InitialDeposit?
+  comments                ApplicationComment[]
+  auditLogs               AuditLog[]
+
+  @@index([userId, status])
+  @@index([createdAt])
+}
+
+model PersonalInformation {
+  id                  String      @id @default(cuid())
+  applicationId       String      @unique
+  gender              String?
+  dateOfBirth         DateTime?
+  placeOfBirth        String?
+  nationality         String?
+  nationalIdEncrypted String?
+  maritalStatus       String?
+  address             String?
+  city                String?
+  postalCode          String?
+  country             String?     @default("Maroc")
+  phone               String?
+  email               String?
+  taxResidency        String?
+  taxResidenceCountry String?
+  isPep               Boolean     @default(false)
+  usFatca             Boolean     @default(false)
+  kycConsent          Boolean     @default(false)
+  updatedAt           DateTime    @default(now()) @updatedAt
+  application         Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model ProfessionalInformation {
+  id                 String      @id @default(cuid())
+  applicationId      String      @unique
+  employmentStatus   String?
+  contractType       String?
+  occupation         String?
+  employer           String?
+  sector             String?
+  monthlyIncomeMad   Decimal?    @db.Decimal(12, 2)
+  incomeSource       String?
+  purpose            String?
+  fundsOrigin        String?
+  monthlyIncomeRange String?
+  updatedAt          DateTime    @default(now()) @updatedAt
+  application        Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model IdentityDocument {
+  id            String       @id @default(cuid())
+  applicationId String
+  type          DocumentType
+  storageKey    String       @unique
+  originalName  String
+  mimeType      String
+  byteSize      Int
+  sha256        String
+  createdAt     DateTime     @default(now())
+  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, type])
+}
+
+model OcrResult {
+  id               String        @id @default(cuid())
+  applicationId    String
+  documentId       String?
+  documentType     DocumentType?
+  engine           String
+  rawText          String?
+  extractedData    Json
+  mismatches       Json?
+  confidence       Float?
+  needsHumanReview Boolean       @default(false)
+  reviewerId       String?
+  reviewNotes      String?
+  reviewedAt       DateTime?
+  createdAt        DateTime      @default(now())
+  application      Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model KycVerification {
+  id                  String                @id @default(cuid())
+  applicationId       String
+  status              KycVerificationStatus @default(PENDING)
+  ocrSummary          Json?
+  mismatches          Json?
+  requiresHumanReview Boolean               @default(false)
+  reviewerId          String?
+  reviewNotes         String?
+  reviewedAt          DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  application         Application           @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, status])
+}
+
+model BiometricVerification {
+  id                String      @id @default(cuid())
+  applicationId     String
+  provider          String
+  result            String
+  score             Float?
+  isLivenessChecked Boolean     @default(false)
+  reviewedAt        DateTime?
+  createdAt         DateTime    @default(now())
+  application       Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  applicationId   String
+  startsAt        DateTime
+  status          AppointmentStatus @default(REQUESTED)
+  meetingProvider String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  application     Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@unique([startsAt])
+  @@index([startsAt, status])
+}
+
+model Contract {
+  id            String               @id @default(cuid())
+  applicationId String
+  version       String
+  termsVersion  String               @default("2026.1")
+  mimeType      String               @default("application/pdf")
+  contentHash   String
+  storageKey    String?
+  createdAt     DateTime             @default(now())
+  application   Application          @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  signature     ElectronicSignature?
+
+  @@unique([applicationId, version])
+}
+
+model ElectronicSignature {
+  id                  String   @id @default(cuid())
+  contractId          String   @unique
+  signatureStorageKey String?
+  consentedAt         DateTime
+  signedAt            DateTime
+  method              String   @default("CANVAS_DEMO")
+  provider            String   @default("LOCAL_CANVAS")
+  providerReference   String?
+  legalStatus         String   @default("DEMO_NON_QUALIFIED")
+  signerName          String?
+  signerEmail         String?
+  ipAddress           String?
+  userAgent           String?
+  auditHash           String
+  contract            Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  applicationId     String
+  amountMad         Decimal       @db.Decimal(12, 2)
+  status            PaymentStatus @default(SIMULATED_PENDING)
+  providerReference String?
+  createdAt         DateTime      @default(now())
+  application       Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, status])
+}
+
+model PaymentReference {
+  id                String          @id @default(cuid())
+  applicationId     String
+  referenceCode     String          @unique
+  expectedAmountMad Decimal         @db.Decimal(12, 2)
+  expiresAt         DateTime?
+  createdAt         DateTime        @default(now())
+  application       Application     @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  initialDeposit    InitialDeposit?
+
+  @@index([applicationId])
+}
+
+model InitialDeposit {
+  id                 String               @id @default(cuid())
+  applicationId      String               @unique
+  paymentReferenceId String?              @unique
+  requiredAmountMad  Decimal              @db.Decimal(12, 2)
+  declaredAmountMad  Decimal?             @db.Decimal(12, 2)
+  confirmedAmountMad Decimal?             @db.Decimal(12, 2)
+  status             InitialDepositStatus @default(PENDING_TRANSFER)
+  mode               String               @default("ACADEMIC_SIMULATION")
+  senderBankName     String?
+  senderName         String?
+  transferDate       DateTime?
+  proofDocumentId    String?
+  providerName       String               @default("ACADEMIC_SIMULATION")
+  providerReference  String?
+  reconciledById     String?
+  reconciledAt       DateTime?
+  rejectionReason    String?
+  notes              String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  application        Application          @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  paymentReference   PaymentReference?    @relation(fields: [paymentReferenceId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
+
+model BankTransferConfig {
+  id                   String   @id @default("default")
+  beneficiaryName      String?
+  bankName             String?
+  rib                  String?
+  iban                 String?
+  bic                  String?
+  isOfficialConfigured Boolean  @default(false)
+  simulationEnabled    Boolean  @default(true)
+  instructions         String?
+  updatedById          String?
+  updatedAt            DateTime @updatedAt
+}
+
+model ApplicationComment {
+  id            String      @id @default(cuid())
+  applicationId String
+  authorId      String
+  content       String
+  isInternal    Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  author        User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id            String       @id @default(cuid())
+  actorId       String?
+  applicationId String?
+  action        String
+  details       Json?
+  ipAddress     String?
+  createdAt     DateTime     @default(now())
+  actor         User?        @relation("Actor", fields: [actorId], references: [id], onDelete: SetNull)
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+  @@index([actorId, createdAt])
+}
